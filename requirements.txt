@@ -1,0 +1,6 @@
+Flask==2.3.3
+PyMySQL==2.2.8
+redis==8.2.0
+waitress
+requests
+playwright

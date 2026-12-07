@@ -1,0 +1,35 @@
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 环境与密钥（真实口令禁止提交，只提交 .env.example）
+.env
+.env.*
+!.env.example
+
+# 日志与 Redis 落盘文件
+*.log
+*.rdb
+dump.rdb
+appendonly.aof
+
+# 导出数据与临时产物
+*.csv
+*.sql.gz
+_out_*.txt
+_run_all.txt
+shots/_tmp.html
+shots/_diag*.py
+tests/_diag*.py
+
+# 编辑器
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
