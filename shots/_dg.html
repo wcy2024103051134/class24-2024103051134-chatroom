@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font:14px/1.5 "Microsoft YaHei",sans-serif;color:#1b2431;padding:26px}
+.dg{width:900px;margin:0 auto}
+.layer{border:1px solid #c9d3e3;border-radius:10px;padding:10px 14px;margin:0 0 6px;
+  background:#f8fafd;display:flex;align-items:center;gap:14px}
+.layer .t{font-weight:700;width:120px;flex:0 0 120px;color:#2f6fed}
+.layer .d{color:#4b5563;font-size:13px}
+.arrow{text-align:center;color:#94a3b8;font-size:15px;line-height:1.1;margin:2px 0}
+.split{display:flex;gap:12px}
+.split .layer{flex:1}
+.red{background:#fff5f5;border-color:#f3c2c2}
+.red .t{color:#c0392b}
+.blue{background:#f3f7ff;border-color:#c3d4f3}
+.green{background:#f5fbf6;border-color:#c3e5cb}
+.green .t{color:#1f7a3f}
+.tag{font-size:12px;color:#6b7785;margin-left:auto}
+h4{font:600 13px "Microsoft YaHei";color:#6b7785;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border:1px solid #d7dfec;padding:6px 9px;text-align:left}
+th{background:#eef3fb;font-weight:600}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.n{flex:0 0 22px;height:22px;border-radius:50%;background:#2f6fed;color:#fff;
+  font-size:12px;display:flex;align-items:center;justify-content:center}
+.card{flex:1;border:1px solid #d7dfec;border-radius:8px;padding:7px 10px;background:#fbfcfe}
+.card b{color:#1b2431}
+.card span{color:#6b7785;font-size:12px}
+.db{border-left:4px solid #1f7a3f;background:#f5fbf6}
+.rd{border-left:4px solid #c0392b;background:#fff5f5}
+
+#wrap{display:inline-block;background:#fff;padding:22px 26px}
+</style></head><body><div id="wrap"><h4></h4>
+<div class="dg">
+  <h4>写路径（请求内，只碰 Redis）</h4>
+  <div class="step"><div class="n">1</div><div class="card"><b>校验登录态</b>
+    <span>GET chat:token:&lt;token&gt; → 滑动续期 EXPIRE 1800</span></div></div>
+  <div class="step"><div class="n">2</div><div class="card"><b>长度与空值校验</b>
+    <span>1 ≤ 长度 ≤ 500，否则 400</span></div></div>
+  <div class="step"><div class="n">3</div><div class="card rd"><b>刷屏判定（单命令）</b>
+    <span>SET chat:rate:&lt;nick&gt;:&lt;md5&gt; 1 NX EX 120；失败 → TTL 取剩余秒数 → 429</span></div></div>
+  <div class="step"><div class="n">4</div><div class="card rd"><b>取序号</b>
+    <span>INCR chat:msgseq:&lt;nick&gt; → seq</span></div></div>
+  <div class="step"><div class="n">5</div><div class="card rd"><b>一次管道写入</b>
+    <span>LPUSH 热窗口 · LTRIM 0 199 · RPUSH 归档队列 · SADD 在线 · HSET 活跃时间</span></div></div>
+  <div class="step"><div class="n">6</div><div class="card"><b>返回 200</b>
+    <span>此刻数据只在 Redis，尚未落盘</span></div></div>
+  <h4>归档路径（后台线程，异步落库）</h4>
+  <div class="step"><div class="n">7</div><div class="card"><b>取一批</b>
+    <span>LRANGE chat:archive:queue 0 49（不删除）</span></div></div>
+  <div class="step"><div class="n">8</div><div class="card db"><b>写入 MySQL</b>
+    <span>INSERT IGNORE INTO message(...) —— idem_key 唯一索引去重</span></div></div>
+  <div class="step"><div class="n">9</div><div class="card"><b>确认删除</b>
+    <span>LTRIM 50 -1；崩溃最多重复，不会丢失</span></div></div>
+  <div class="step"><div class="n">10</div><div class="card"><b>队列空时补写</b>
+    <span>热窗口中 seq &gt; MAX(seq) 的消息重新入库</span></div></div>
+</div>
+</div></body></html>
