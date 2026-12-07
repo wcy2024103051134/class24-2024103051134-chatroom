@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}内部聊天室{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">内部聊天室 <span class="tag">MySQL 8.0 + Redis 5.0</span></div>
+    {% if nick %}
+    <div class="who">
+      <span class="dot"></span>{{ nick }}
+      <span id="online-count" class="pill">在线 {{ online|length if online else 0 }}</span>
+      <form method="post" action="{{ url_for('do_logout') }}" class="inline">
+        <button class="link" type="submit">退出</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+  {% block body %}{% endblock %}
+</div>
+{% block script %}{% endblock %}
+</body>
+</html>

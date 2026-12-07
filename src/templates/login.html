@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}进入聊天室{% endblock %}
+{% block body %}
+<div class="card login">
+  <h1>输入昵称进入</h1>
+  <p class="hint">1~{{ nick_max }} 位字符，昵称全站唯一；30 分钟无操作需重新登录。</p>
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('do_login') }}">
+    <input name="nick" maxlength="{{ nick_max }}" value="{{ nick or '' }}"
+           placeholder="例如：翁城曜" autofocus required>
+    <button type="submit">进入聊天室</button>
+  </form>
+  <p class="meta">数据分工：Redis 负责实时状态，MySQL 负责持久事实。</p>
+</div>
+{% endblock %}

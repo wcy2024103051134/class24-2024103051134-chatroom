@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}聊天室 · {{ nick }}{% endblock %}
+{% block body %}
+{% if degraded %}
+<div class="banner">持久层暂不可用，消息已暂存在内存，恢复后自动补写（不影响继续聊天）。</div>
+{% endif %}
+
+<div class="layout">
+  <main class="card chat">
+    <div class="chat-head">
+      <span>最近消息</span>
+      <span class="meta">热窗口 <b id="heat">{{ heat }}</b>/{{ window }} 条</span>
+    </div>
+    <ul id="msgs" class="msgs">
+      {% for m in msgs|reverse %}
+      <li><span class="nick">{{ m.nick }}</span><span class="time">{{ m.ts_dt }}</span>
+        <p>{{ m.content }}</p></li>
+      {% else %}
+      <li class="empty">还没有消息，说点什么吧。</li>
+      {% endfor %}
+    </ul>
+    <form id="send-form" class="send">
+      <textarea id="content" maxlength="500" rows="2"
+                placeholder="输入内容，Enter 发送，Shift+Enter 换行"></textarea>
+      <div class="send-side">
+        <span id="len" class="meta">0/500</span>
+        <button type="submit">发送</button>
+      </div>
+    </form>
+    <div id="err" class="alert hidden"></div>
+    <div class="foot">
+      <a href="{{ url_for('history') }}">查看历史消息 →</a>
+    </div>
+  </main>
+
+  <aside class="card side">
+    <h3>在线用户</h3>
+    <ul id="online" class="online">
+      {% for n in online %}<li>{{ n }}</li>{% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+const $ = (s) => document.querySelector(s);
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+let firstRender = true;
+function render(list){
+  const ul = $('#msgs');
+  const box = ul.scrollTop + ul.clientHeight >= ul.scrollHeight - 40;
+  ul.innerHTML = list.length ? list.map(m =>
+      `<li><span class="nick">${esc(m.nick)}</span><span class="time">${esc(m.ts_dt)}</span><p>${esc(m.content)}</p></li>`
+    ).reverse().join('') : '<li class="empty">还没有消息，说点什么吧。</li>';
+  if (box || firstRender) ul.scrollTop = ul.scrollHeight;   // 首屏定位到最新一条
+  firstRender = false;
+}
+
+async function poll(){
+  try{
+    const r = await fetch('/api/messages');
+    if (r.status === 401){ location.href = '/login'; return; }
+    const d = await r.json();
+    if (d.ok){
+      render(d.msgs);
+      $('#heat').textContent = d.heat;
+      const o = await (await fetch('/api/online')).json();
+      if (o.ok){
+        $('#online-count').textContent = '在线 ' + o.count;
+        $('#online').innerHTML = o.nicks.map(n => `<li>${esc(n)}</li>`).join('');
+      }
+    }
+  }catch(e){}
+}
+setInterval(poll, 2000);
+poll();
+// 进入页面即定位到最新一条
+const box = $('#msgs'); box.scrollTop = box.scrollHeight;
+
+const ta = $('#content');
+ta.addEventListener('input', () => $('#len').textContent = ta.value.length + '/500');
+ta.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('#send-form').requestSubmit(); }
+});
+
+$('#send-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const content = ta.value.trim();
+  if (!content) return;
+  const r = await fetch('/api/send', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({content})
+  });
+  const d = await r.json();
+  if (d.ok){
+    ta.value = ''; $('#len').textContent = '0/500';
+    $('#err').classList.add('hidden');
+    poll();
+  } else {
+    $('#err').textContent = d.error;
+    $('#err').classList.remove('hidden');
+  }
+});
+</script>
+{% endblock %}

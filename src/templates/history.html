@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}历史消息{% endblock %}
+{% block body %}
+<div class="card chat">
+  <div class="chat-head">
+    <span>历史消息（每页 20 条，来自 MySQL）</span>
+    <a href="{{ url_for('chat') }}">← 返回聊天室</a>
+  </div>
+  <table class="grid">
+    <thead><tr><th style="width:70px">id</th><th style="width:140px">昵称</th>
+      <th style="width:90px">序号</th><th>内容</th><th style="width:190px">发送时间</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td>{{ r.id }}</td><td>{{ r.nick }}</td><td>#{{ r.seq }}</td>
+          <td>{{ r.content }}</td><td>{{ r.send_time.strftime('%Y-%m-%d %H:%M:%S.%f')[:-3] }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">暂无历史消息</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="pager">
+    {% if has_more and next_cursor %}
+      <a class="btn" href="{{ url_for('history', cursor=next_cursor) }}">← 更早的 20 条</a>
+    {% else %}
+      <span class="alert-soft">已经到最早的一页了</span>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
