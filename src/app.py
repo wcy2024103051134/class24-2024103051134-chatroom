@@ -37,7 +37,7 @@ def create_app():
     def index():
         return redirect(url_for("chat" if me() else "login"))
 
-    @app.get("/login")
+    @app.get("/login", endpoint="login")
     def login_page():
         if me():
             return redirect(url_for("chat"))
