@@ -683,6 +683,8 @@ def build():
     caption(doc, "表 6-2  远程仓库提交记录")
     pic(doc, "18-GitHub提交列表.png", 15.0)
     caption(doc, "图 6-1  远程仓库 Commits 页面（main 分支，最新提交在最上方）")
+    pic(doc, "19-GitHub仓库代码页.png", 15.0)
+    caption(doc, "图 6-2  仓库文件列表与一次提交的代码差异（以 shots/make_shots.py 为例）")
     body(doc, "本地与远程的对应关系可用两条命令核对：git log --oneline --graph --decorate 查看本地历史，"
               "git status 应显示“Your branch is up to date with 'origin/main'”；"
               "远程侧则直接看仓库的 Commits 页面，两者条目与哈希一致即说明推送完整。")
