@@ -1,0 +1,155 @@
+# 提交记录（git log 原始输出，可直接用于答辩说明与报告附录）
+# 导出时间：2026-12-07 09:52 +0800；导出时仓库共 10 次提交，本文件随第 11 次提交加入
+# 查看方式：git log --oneline --graph --decorate
+
+commit c9d0124892fba3e66b05b3be8b86beb17d8b1de0
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:38 +0800
+
+    docs: 加入整周实训报告、生成脚本与截图证据
+
+
+
+
+ ...本科1班-2024103051134-翁城曜-整周实训报告.docx  | Bin 0 -> 728952 bytes
+ ...师本科1班-2024103051134-翁城曜-整周实训报告.pdf | Bin 0 -> 851234 bytes
+ make_report.py                                     | 730 +++++++++++++++++++++
+ shots/01-登录页.png                                | Bin 0 -> 23185 bytes
+ shots/02-聊天室-初始.png                           | Bin 0 -> 26425 bytes
+ shots/03-聊天室-多人在线.png                       | Bin 0 -> 61998 bytes
+ shots/04-输入区字数统计.png                        | Bin 0 -> 63464 bytes
+ shots/05-重复内容限流提示.png                      | Bin 0 -> 61352 bytes
+ shots/06-历史翻页-第1页.png                        | Bin 0 -> 110630 bytes
+ shots/07-历史翻页-最早一页提示.png                 | Bin 0 -> 101907 bytes
+ shots/08-降级提示.png                              | Bin 0 -> 64412 bytes
+ shots/09-Redis键清单.png                           | Bin 0 -> 56543 bytes
+ shots/10-MySQL数据核对.png                         | Bin 0 -> 45320 bytes
+ shots/11-测试-并发登录.png                         | Bin 0 -> 40053 bytes
+ shots/12-测试-功能验收.png                         | Bin 0 -> 86363 bytes
+ shots/13-测试-性能与时延.png                       | Bin 0 -> 40003 bytes
+ shots/14-测试-故障恢复.png                         | Bin 0 -> 51432 bytes
+ shots/15-测试-降级分支.png                         | Bin 0 -> 23819 bytes
+ shots/16-架构图.png                                | Bin 0 -> 56330 bytes
+ shots/17-写路径时序.png                            | Bin 0 -> 49289 bytes
+ shots/_dg.html                                     |  58 ++
+ shots/make_console_shots.py                        | 129 ++++
+ shots/make_diagram.py                              | 123 ++++
+ shots/make_shots.py                                | 123 ++++
+ 24 files changed, 1163 insertions(+)
+commit de1d0aa01cf71b812ae80991465f8253f633fd9e
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:37 +0800
+
+    refactor: 改用 waitress 承载，去掉开发服务器开销
+
+
+
+
+ run_server.py | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+commit f0b4ad7bf5637b2e461617c814a09278c62363d3
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:36 +0800
+
+    docs: 架构说明、六条数据流向与测试报告
+
+
+
+
+ docs/architecture.md    | 97 +++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/data-flow.md       | 50 +++++++++++++++++++++++++
+ docs/git-commit-plan.md | 46 +++++++++++++++++++++++
+ docs/test-report.md     | 58 +++++++++++++++++++++++++++++
+ 4 files changed, 251 insertions(+)
+commit b59901eac8a622b878802874382fb19b8b95bf94
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:36 +0800
+
+    test: 并发登录、功能、性能、恢复、降级五组脚本
+
+
+
+
+ tests/common.py           |  91 +++++++++++++++++++++++++++++
+ tests/test_concurrency.py |  55 ++++++++++++++++++
+ tests/test_degrade.py     |  73 +++++++++++++++++++++++
+ tests/test_functional.py  | 143 ++++++++++++++++++++++++++++++++++++++++++++++
+ tests/test_perf.py        |  75 ++++++++++++++++++++++++
+ tests/test_recover.py     |  43 ++++++++++++++
+ 6 files changed, 480 insertions(+)
+commit ffbaa5f43775feb2bd554277132b903629011613
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:35 +0800
+
+    feat: Redis 清空后的重建脚本与对账输出
+
+
+
+
+ scripts/rebuild_redis.py | 81 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 81 insertions(+)
+commit 2306e54a703241610ec09723bfca488ceac8bc7a
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:34 +0800
+
+    feat: 登录、聊天室、历史翻页三页视图
+
+
+
+
+ src/app.py                 | 135 +++++++++++++++++++++++++++++++++++++++++++++
+ src/static/style.css       |  60 ++++++++++++++++++++
+ src/templates/base.html    |  27 +++++++++
+ src/templates/chat.html    | 108 ++++++++++++++++++++++++++++++++++++
+ src/templates/history.html |  29 ++++++++++
+ src/templates/login.html   |  15 +++++
+ 6 files changed, 374 insertions(+)
+commit 010c19c978649edb2ef0d0103adb69f8d8f1d073
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:34 +0800
+
+    feat: 昵称原子占位、120 秒刷屏判定与热窗口写入
+
+
+
+
+ src/services.py | 219 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 219 insertions(+)
+commit fff1af98b4c7bae48d54bd9cb1ba3a1f772dfd82
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:33 +0800
+
+    feat: 封装 Redis 实时服务与 MySQL 持久服务
+
+
+
+
+ src/mysql_store.py | 172 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/redis_store.py | 174 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 346 insertions(+)
+commit fb3600e3e61ac8518769f847fde2d1d57dc9e26a
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:33 +0800
+
+    feat: 建立 MySQL 三表与统一配置项
+
+
+
+
+ sql/schema.sql | 50 +++++++++++++++++++++++++++++++++++++++++++++
+ src/config.py  | 64 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 114 insertions(+)
+commit e1c5ee9e79735eeb510af8fb5265c2bdae36d65a
+Author: 翁城曜 <2024103051134@users.noreply.github.com>
+Date:   2026-12-07 09:50:32 +0800
+
+    docs: 初始化仓库结构与说明文档
+
+
+
+
+ .env.example     |  10 ++++
+ .gitignore       |  35 ++++++++++++++
+ README.md        | 141 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ requirements.txt |   6 +++
+ 4 files changed, 192 insertions(+)
